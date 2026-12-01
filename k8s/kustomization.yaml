@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Mesmo namespace do order-service: mudar criaria volumes novos e vazios
+namespace: order-service
+
+resources:
+  - mysql.yaml
+  - kafka.yaml
+  - mysql-exporter.yaml
+  - kafka-exporter.yaml
+
+secretGenerator:
+  - name: mysql-secret
+    envs:
+      - mysql-secret.env
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: estudos-microsservicos

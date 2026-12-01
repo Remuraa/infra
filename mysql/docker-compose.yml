@@ -1,0 +1,19 @@
+name: mysql   # define o nome do volume (mysql_mysql_data) e da rede (mysql_default): não altere
+services:
+  mysql:
+    image: mysql:8.4   # imagem oficial (Docker Official Image), versão LTS
+    container_name: mysql
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3306:3306"   # acessível só a partir deste PC
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql_data:
