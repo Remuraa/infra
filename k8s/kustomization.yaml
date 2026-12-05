@@ -1,10 +1,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-# Mesmo namespace do order-service: mudar criaria volumes novos e vazios
-namespace: order-service
+# MySQL, Kafka e exporters. Os serviços ficam em ./apps (namespace apps).
+namespace: infra
 
 resources:
+  - namespace.yaml
   - mysql.yaml
   - kafka.yaml
   - mysql-exporter.yaml
