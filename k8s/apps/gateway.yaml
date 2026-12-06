@@ -18,6 +18,21 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
+    # HTTPS (NodePort 32443) em https://uemurabr.duckdns.org:32443
+    # O Secret apps-tls é emitido pelo Let's Encrypt via cert-manager (certificate.yaml).
+    # Com hostname, o listener só atende esse nome (acesso pelo IP não casa com o certificado).
+    # As HTTPRoutes sem sectionName valem para os dois listeners.
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: uemurabr.duckdns.org
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: apps-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
@@ -35,3 +50,5 @@ spec:
               ports:
                 - port: 80
                   nodePort: 32001
+                - port: 443
+                  nodePort: 32443

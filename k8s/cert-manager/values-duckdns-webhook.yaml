@@ -1,0 +1,21 @@
+# Valores do chart oci://ghcr.io/cobexer/charts/cert-manager-webhook-duckdns (usado por install.sh)
+
+# Nome do "grupo de API" do webhook. O cert-manager encontra o webhook por ele:
+# tem que ser o mesmo groupName dos ClusterIssuers (cluster-issuers.yaml).
+groupName: acme.duckdns.org
+
+# Usa o Secret duckdns-token criado pelo install.sh em vez de receber o token pelo Helm
+# (assim o token não fica salvo nos valores do release).
+secret:
+  existingSecret: true
+  existingSecretName: duckdns-token
+
+# Os ClusterIssuers ficam em cluster-issuers.yaml, versionados e comentados
+clusterIssuer:
+  staging:
+    create: false
+  production:
+    create: false
+
+# Não definir "resources": no chart 2.0.0 o template do deployment quebra a indentação
+# quando o valor tem mais de uma linha (erro "did not find expected key"). Fica o padrão {}.

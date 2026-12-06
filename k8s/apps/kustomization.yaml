@@ -8,6 +8,7 @@ namespace: apps
 resources:
   - namespace.yaml
   - gateway.yaml
+  - certificate.yaml   # Let's Encrypt via cert-manager (ver ../cert-manager)
 
 labels:
   - pairs:

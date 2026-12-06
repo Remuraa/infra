@@ -1,0 +1,17 @@
+# Certificado do Gateway, emitido pelo Let's Encrypt (produção) via DNS-01 no DuckDNS.
+# O cert-manager grava o resultado no Secret apps-tls (usado pelo listener https em gateway.yaml)
+# e renova sozinho antes de vencer.
+#
+#   kubectl -n apps get certificate,certificaterequest,order,challenge
+#   kubectl -n apps describe certificate apps-tls
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: apps-tls
+spec:
+  secretName: apps-tls
+  dnsNames:
+    - uemurabr.duckdns.org
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod

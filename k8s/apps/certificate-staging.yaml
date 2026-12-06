@@ -1,0 +1,19 @@
+# Teste do fluxo ACME com o Let's Encrypt STAGING (fora do kustomization).
+# Grava num Secret separado para não trocar o certificado que o Gateway usa.
+# O certificado emitido NÃO é confiável no navegador: serve só para validar a configuração.
+#
+#   kubectl apply -f k8s/apps/certificate-staging.yaml
+#   kubectl -n apps get certificate,certificaterequest,order,challenge
+#   kubectl -n apps delete -f k8s/apps/certificate-staging.yaml   # depois do teste
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: apps-tls-staging
+  namespace: apps
+spec:
+  secretName: apps-tls-staging
+  dnsNames:
+    - uemurabr.duckdns.org
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-staging
