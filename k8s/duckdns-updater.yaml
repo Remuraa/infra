@@ -1,0 +1,67 @@
+# DNS dinâmico: mantém uemurabr.duckdns.org apontando para o IP do nó do minikube.
+#
+# A cada 5 minutos chama a API do DuckDNS com o IP do nó (status.hostIP, que no minikube
+# é o "minikube ip"). Se o IP não mudou, o DuckDNS só responde OK; se mudou, atualiza o registro A.
+#
+# Pré-requisito: Secret com o token do DuckDNS (fora do git), criado uma vez:
+#   read -rs DUCKDNS_TOKEN && kubectl -n infra create secret generic duckdns-token \
+#     --from-literal=token="$DUCKDNS_TOKEN" && unset DUCKDNS_TOKEN
+#
+# Rodar na hora, sem esperar o agendamento:
+#   kubectl -n infra create job --from=cronjob/duckdns-updater duckdns-manual
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: duckdns-updater
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid        # nunca duas execuções ao mesmo tempo
+  successfulJobsHistoryLimit: 1    # guarda só o último job (para ver o log)
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 60
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            app: duckdns-updater
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: update
+              image: curlimages/curl:8.11.1
+              env:
+                - name: DUCKDNS_DOMAIN
+                  value: uemurabr          # só o subdomínio, sem .duckdns.org
+                - name: DUCKDNS_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: duckdns-token
+                      key: token
+                - name: NODE_IP
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: status.hostIP
+              command: ["/bin/sh", "-c"]
+              # O token vai só na URL da chamada; o log mostra apenas o IP e a resposta (OK ou KO)
+              args:
+                - |
+                  resp=$(curl -fsS --max-time 15 \
+                    "https://www.duckdns.org/update?domains=${DUCKDNS_DOMAIN}&token=${DUCKDNS_TOKEN}&ip=${NODE_IP}")
+                  echo "$(date -u +%FT%TZ) dominio=${DUCKDNS_DOMAIN}.duckdns.org ip=${NODE_IP} resposta=${resp}"
+                  [ "$resp" = "OK" ]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {memory: 32Mi}

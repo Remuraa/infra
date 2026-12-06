@@ -10,6 +10,7 @@ resources:
   - kafka.yaml
   - mysql-exporter.yaml
   - kafka-exporter.yaml
+  - duckdns-updater.yaml   # DNS dinâmico (precisa do Secret duckdns-token, ver o arquivo)
 
 secretGenerator:
   - name: mysql-secret
