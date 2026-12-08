@@ -1,0 +1,21 @@
+# Valores do kube-prometheus-stack (release "monitoring", namespace monitoring).
+# Aplicar com ./k8s/monitoring/upgrade.sh
+#
+# Só o que difere do padrão do chart fica aqui.
+grafana:
+  # Usuário e senha de admin num Secret fora do Helm (criado pelo upgrade.sh).
+  # Sem isso o chart gera uma senha aleatória nova a cada "helm upgrade".
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+  grafana.ini:
+    server:
+      # O Grafana é publicado pelo Gateway em https://uemurabr.duckdns.org:32443/grafana/
+      # (rota em grafana-route.yaml). O Gateway remove o prefixo /grafana antes de chegar
+      # aqui; o root_url diz ao Grafana qual é o endereço público, para ele montar
+      # links, redirects e assets com o prefixo certo.
+      domain: uemurabr.duckdns.org
+      root_url: https://uemurabr.duckdns.org:32443/grafana/
+      serve_from_sub_path: false   # o prefixo é removido no Gateway (URLRewrite)
